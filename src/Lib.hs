@@ -1,8 +1,8 @@
 module Lib
   ( execute,
-    ArithmeticTarget (C),
+    ArithmeticTarget (B, C),
     Instruction (Add),
-    Registers (Registers, a, c),
+    Registers (Registers, a, b, c),
     FlagsRegisters (FlagsRegisters),
   )
 where
@@ -50,17 +50,26 @@ add :: Registers -> Word8 -> Word8
 add reg i = overflowingAdd (a reg) i
 
 execute :: Instruction -> Registers -> Registers
-execute (Add C) reg = do
-  let value = c reg
+execute (Add r) reg = do
+  let value = target2Register r reg
   let new_value = add reg value
   reg {a = new_value}
 
+target2Register :: ArithmeticTarget -> Registers -> Word8
+target2Register A reg = (a reg)
+target2Register B reg = (b reg)
+target2Register C reg = (c reg)
+target2Register D reg = (d reg)
+target2Register E reg = (e reg)
+target2Register H reg = (h reg)
+target2Register L reg = (l reg)
+
 freg2Int :: FlagsRegisters -> Word8
 freg2Int freg =
-  (bool_to_int (zero freg)) .<<. zero_flag_byte_position
-    .|. (bool_to_int (sub_flag freg)) .<<. subtract_flag_byte_position
-    .|. (bool_to_int (half_carry freg)) .<<. half_carry_flag_byte_position
-    .|. (bool_to_int (carry freg)) .<<. carry_flag_byte_position
+  (bool2Int (zero freg)) .<<. zero_flag_byte_position
+    .|. (bool2Int (sub_flag freg)) .<<. subtract_flag_byte_position
+    .|. (bool2Int (half_carry freg)) .<<. half_carry_flag_byte_position
+    .|. (bool2Int (carry freg)) .<<. carry_flag_byte_position
 
 int2Freg :: Word8 -> FlagsRegisters
 int2Freg i = do
@@ -70,7 +79,7 @@ int2Freg i = do
   let carry = ((i .>>. carry_flag_byte_position) .&. 1) /= 0
   FlagsRegisters {zero = zero, sub_flag = subtract, half_carry = half_carry, carry = carry}
 
-bool_to_int bool
+bool2Int bool
   | bool = 1
   | otherwise = 0
 
