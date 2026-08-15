@@ -1,7 +1,7 @@
 module Lib
   ( execute,
     ArithmeticTarget (B, C),
-    Instruction (Add),
+    Instruction (ADD),
     Registers (Registers, a, b, c),
     FlagsRegisters (FlagsRegisters),
   )
@@ -37,23 +37,36 @@ data FlagsRegisters = FlagsRegisters
     carry :: Bool
   }
 
-data Instruction = Add ArithmeticTarget | Sub ArithmeticTarget
+data Instruction = ADD ArithmeticTarget | ADC ArithmeticTarget
 
 data ArithmeticTarget = A | B | C | D | E | H | L
 
-overflowingAdd :: Word8 -> Word8 -> Word8
+overflowingAdd :: Word8 -> Word8 -> (Word8, Bool)
 overflowingAdd a b
-  | a + b < 255 = a + b
-  | otherwise = a + b - 255
+  | a + b < 255 = (a + b, False)
+  | otherwise = (a + b - 255, True)
 
-add :: Registers -> Word8 -> Word8
-add reg i = overflowingAdd (a reg) i
+addFreg new_value did_overflow reg i =
+  FlagsRegisters
+    { zero = new_value == 0,
+      sub_flag = False,
+      carry = did_overflow,
+      half_carry = (a reg .&. 0xF) + (i .&. 0xF) > 0xF -- lowkey have no idea what this means 15/08/26
+    }
 
 execute :: Instruction -> Registers -> Registers
-execute (Add r) reg = do
-  let value = target2Register r reg
-  let new_value = add reg value
-  reg {a = new_value}
+execute (ADD r) reg = do
+  let i = target2Register r reg
+  let (new_value, did_overflow) = overflowingAdd (a reg) i
+  let freg = addFreg new_value did_overflow reg i
+  reg {a = new_value, f = freg}
+execute (ADC r) reg = do
+  let i = target2Register r reg
+  let (new_value, did_overflow) = overflowingAdd (a reg) i
+  let freg = addFreg new_value did_overflow reg i
+  case carry freg of
+    False -> reg {a = new_value, f = freg}
+    True -> reg {a = new_value + 1, f = freg}
 
 target2Register :: ArithmeticTarget -> Registers -> Word8
 target2Register A reg = (a reg)
@@ -83,11 +96,31 @@ bool2Int bool
   | bool = 1
   | otherwise = 0
 
-get_bc :: Registers -> Word16
-get_bc reg = ((convert $ b reg) .<<. 8) .|. (convert $ c reg)
+-- for bc, hl etc. two registers are specified with `ArithmeticTargets`
+get_double_reg :: ArithmeticTarget -> ArithmeticTarget -> Registers -> Word16
+get_double_reg i j reg = ((convert $ (target2Register i reg) .<<. 8) .|. (convert $ (target2Register j reg)))
 
-set_bc :: Registers -> Word16 -> Registers
-set_bc reg i = do
-  let b_new = fromIntegral ((i .&. 0xFF00) .>>. 8)
-  let c_new = fromIntegral i .&. 0xFF
+-- don't think I can do this any more generically, so just splits into ints and then other fns manage it
+set_double_reg :: Word16 -> (Word8, Word8)
+set_double_reg value = do
+  let i_new = fromIntegral ((value .&. 0xFF00) .>>. 8)
+  let j_new = fromIntegral value .&. 0xFF
+  (i_new, j_new)
+
+get_bc reg = get_double_reg B C reg
+
+get_hl reg = get_double_reg H L reg
+
+get_de reg = get_double_reg D E reg
+
+set_bc bc reg = do
+  let (b_new, c_new) = set_double_reg bc
   reg {b = b_new, c = c_new}
+
+set_de de reg = do
+  let (d_new, e_new) = set_double_reg de
+  reg {d = d_new, e = e_new}
+
+set_hl hl reg = do
+  let (h_new, l_new) = set_double_reg hl
+  reg {h = h_new, l = l_new}
