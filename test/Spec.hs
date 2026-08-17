@@ -5,6 +5,12 @@ import Test.Hspec
 empty_freg :: FlagsRegisters
 empty_freg = FlagsRegisters False False False False
 
+zero_reg :: Registers
+zero_reg = Registers 0 0 0 0 0 empty_freg 0 0
+
+full_reg :: Registers
+full_reg = Registers 255 255 255 255 255 empty_freg 255 255
+
 basic_reg :: Registers
 basic_reg = Registers 0 1 2 3 4 empty_freg 5 6
 
@@ -34,6 +40,41 @@ main = hspec $ do
   describe "ADC A, n8" $ do
     let increment_one reg = execute (ADC (Immediate 1)) reg
     adc_tests increment_one
+
+  describe "target2Register" $ do
+    it "Converts an ArithmeticTarget and Registers to the contents of its Register" $ do
+      let result = target2Register A basic_reg
+      result `shouldBe` 0
+
+  describe "Get double register" $ do
+    it "Reads BC correctly" $ do
+      let result = get_double_reg B C basic_reg
+      result `shouldBe` 258
+    it "Reads DE correctly" $ do
+      let result = get_double_reg D E basic_reg
+      result `shouldBe` 772
+    it "Reads empty correctly" $ do
+      let result = get_double_reg B C zero_reg
+      result `shouldBe` 0
+    it "Reads full correctly" $ do
+      let result = get_double_reg B C full_reg
+      result `shouldBe` 65535
+  describe "Set double register" $ do
+    it "Sets BC correctly" $ do
+      let result = set_bc 1000 basic_reg
+      result `shouldBe` basic_reg {b = 3, c = 232}
+    it "Sets DE correctly" $ do
+      let result = set_de 1000 basic_reg
+      result `shouldBe` basic_reg {d = 3, e = 232}
+    it "Sets HL correctly" $ do
+      let result = set_hl 1000 basic_reg
+      result `shouldBe` basic_reg {h = 3, l = 232}
+    it "Sets empty correctly" $ do
+      let result = set_bc 0 basic_reg
+      result `shouldBe` basic_reg {b = 0, c = 0}
+    it "Sets full correctly" $ do
+      let result = set_bc 65535 basic_reg
+      result `shouldBe` basic_reg {b = 255, c = 255}
 
 add_tests :: (Registers -> Registers) -> Spec
 add_tests add = do

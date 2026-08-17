@@ -3,8 +3,13 @@ module Lib
     Registers (..),
     FlagsRegisters (..),
     ArithmeticTarget (..),
-    SingleTarget (A, B),
+    SingleTarget (..),
     Instruction (ADD, ADC),
+    get_double_reg,
+    set_bc,
+    set_de,
+    set_hl,
+    target2Register,
   )
 where
 
@@ -134,7 +139,7 @@ bool2Int bool
 
 -- for bc, hl etc. two registers are specified with `ArithmeticTargets`
 get_double_reg :: SingleTarget -> SingleTarget -> Registers -> Word16
-get_double_reg i j reg = ((convert $ (target2Register i reg) .<<. 8) .|. (convert $ (target2Register j reg)))
+get_double_reg i j reg = ((convert $ (target2Register i reg)) .<<. 8) .|. (convert $ (target2Register j reg))
 
 -- don't think I can do this any more generically, so just splits into ints and then other fns manage it
 set_double_reg :: Word16 -> (Word8, Word8)
