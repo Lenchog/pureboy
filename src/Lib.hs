@@ -1,5 +1,10 @@
 module Lib
-  (
+  ( execute,
+    Registers (..),
+    FlagsRegisters (..),
+    ArithmeticTarget (..),
+    SingleTarget (A, B),
+    Instruction (ADD, ADC),
   )
 where
 
@@ -25,6 +30,7 @@ data Registers = Registers
     h :: !Word8,
     l :: !Word8
   }
+  deriving (Show, Eq)
 
 data FlagsRegisters = FlagsRegisters
   { zero :: !Bool,
@@ -32,6 +38,7 @@ data FlagsRegisters = FlagsRegisters
     half_carry :: !Bool,
     carry :: !Bool
   }
+  deriving (Show, Eq)
 
 data Instruction = ADD ArithmeticTarget | ADC ArithmeticTarget
 

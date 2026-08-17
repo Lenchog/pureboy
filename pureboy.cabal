@@ -4,7 +4,7 @@ cabal-version: 2.2
 --
 -- see: https://github.com/sol/hpack
 
-name:           haskell
+name:           pureboy
 version:        0.0.0.1
 description:    Please see the README on GitHub at <https://github.com/Lenchog/pureboy#readme>
 homepage:       https://github.com/Lenchog/pureboy#readme
@@ -27,9 +27,9 @@ library
   exposed-modules:
       Lib
   other-modules:
-      Paths_haskell
+      Paths_pureboy
   autogen-modules:
-      Paths_haskell
+      Paths_pureboy
   hs-source-dirs:
       src
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
@@ -41,15 +41,15 @@ library
 executable pureboy-exe
   main-is: Main.hs
   other-modules:
-      Paths_haskell
+      Paths_pureboy
   autogen-modules:
-      Paths_haskell
+      Paths_pureboy
   hs-source-dirs:
       app
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       base >=4.7 && <5
-    , haskell
+    , pureboy
     , conversion
   default-language: Haskell2010
 
@@ -57,13 +57,14 @@ test-suite pureboy-test
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
-      Paths_haskell
+      Paths_pureboy
   autogen-modules:
-      Paths_haskell
+      Paths_pureboy
   hs-source-dirs:
       test
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       base >=4.7 && <5
-    , haskell
+    , hspec
+    , pureboy
   default-language: Haskell2010
