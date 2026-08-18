@@ -1,5 +1,7 @@
 -- import Control.Exception (evaluate)
-import Lib
+import Lib.ArithmeticTarget
+import Lib.Instructions.Common
+import Lib.Registers
 import Test.Hspec
 
 empty_freg :: FlagsRegisters

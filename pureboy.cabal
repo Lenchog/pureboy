@@ -25,7 +25,10 @@ source-repository head
 
 library
   exposed-modules:
-      Lib
+        Lib.Registers
+        Lib.ArithmeticTarget
+        Lib.Instructions.Common
+        Lib.Instructions.Add
   other-modules:
       Paths_pureboy
   autogen-modules:
