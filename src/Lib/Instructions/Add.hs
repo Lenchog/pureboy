@@ -8,7 +8,7 @@ import Data.Word
 import Lib.Registers
 
 add :: Word8 -> Registers -> Bool -> Registers
-add i reg should_carry = do
+add i reg should_carry =
   case should_carry && carry freg of
     False -> reg {a = new_value, f = freg}
     True -> reg {a = new_value + 1, f = freg}

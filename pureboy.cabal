@@ -29,6 +29,7 @@ library
         Lib.ArithmeticTarget
         Lib.Instructions.Common
         Lib.Instructions.Add
+        Lib.Instructions.Sub
   other-modules:
       Paths_pureboy
   autogen-modules:

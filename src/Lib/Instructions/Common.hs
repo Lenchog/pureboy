@@ -6,6 +6,7 @@ where
 
 import Lib.ArithmeticTarget
 import Lib.Instructions.Add
+import Lib.Instructions.Sub
 import Lib.Registers
 
 data Instruction = ADD ArithmeticTarget | ADC ArithmeticTarget
