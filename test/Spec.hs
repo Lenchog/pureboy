@@ -42,6 +42,18 @@ main = hspec $ do
   describe "ADC A, n8" $ do
     let increment_one reg = execute (ADC (Immediate 1)) reg
     adc_tests increment_one
+  describe "sub A, r8" $ do
+    let sub_b reg = execute (SUB (SingleTarget B)) reg
+    sub_tests sub_b
+  describe "sub A, n8" $ do
+    let increment_one reg = execute (SUB (Immediate 1)) reg
+    sub_tests increment_one
+  describe "SBC A, r8" $ do
+    let sub_b reg = execute (SBC (SingleTarget B)) reg
+    sbc_tests sub_b
+  describe "SBC A, n8" $ do
+    let increment_one reg = execute (SBC (Immediate 1)) reg
+    sbc_tests increment_one
 
   describe "target2Register" $ do
     it "Converts an ArithmeticTarget and Registers to the contents of its Register" $ do
@@ -118,3 +130,44 @@ add_flags_tests add = do
     f (add half_carry_reg) `shouldBe` FlagsRegisters {zero = False, sub_flag = False, carry = False, half_carry = True}
   it "sets correct flags for the F register when almost half carrying" $ do
     f (add dont_half_carry_reg) `shouldBe` FlagsRegisters {zero = False, sub_flag = False, carry = False, half_carry = False}
+
+sub_tests :: (Registers -> Registers) -> Spec
+sub_tests sub = do
+  sub_values_tests sub
+  sub_flags_tests sub
+
+sbc_tests :: (Registers -> Registers) -> Spec
+sbc_tests sub = do
+  sbc_values_tests sub
+  sub_flags_tests sub
+
+sub_values_tests :: (Registers -> Registers) -> Spec
+sub_values_tests sub = do
+  it "subs n8 to register A" $ do
+    a (sub basic_reg) `shouldBe` 1
+  it "overflows correctly" $ do
+    a (sub overflow_reg) `shouldBe` 0
+  it "does not overflow when it's not supposed to" $ do
+    a (sub dont_overflow_reg) `shouldBe` 255
+
+sbc_values_tests :: (Registers -> Registers) -> Spec
+sbc_values_tests sub = do
+  it "subs n8 to register A" $ do
+    a (sub basic_reg) `shouldBe` 1
+  it "overflows correctly" $ do
+    a (sub overflow_reg) `shouldBe` 1
+  it "does not overflow when it's not supposed to" $ do
+    a (sub dont_overflow_reg) `shouldBe` 255
+
+sub_flags_tests :: (Registers -> Registers) -> Spec
+sub_flags_tests sub = do
+  it "sets correct flags for the F register when empty" $ do
+    f (sub basic_reg) `shouldBe` empty_freg
+  it "sets correct flags for the F register when overflowing" $ do
+    f (sub overflow_reg) `shouldBe` FlagsRegisters {zero = True, sub_flag = True, carry = True, half_carry = True}
+  it "sets correct flags for the F register when almost overflowing" $ do
+    f (sub dont_overflow_reg) `shouldBe` FlagsRegisters {zero = False, sub_flag = True, carry = False, half_carry = False}
+  it "sets correct flags for the F register when half carrying" $ do
+    f (sub half_carry_reg) `shouldBe` FlagsRegisters {zero = False, sub_flag = True, carry = False, half_carry = True}
+  it "sets correct flags for the F register when almost half carrying" $ do
+    f (sub dont_half_carry_reg) `shouldBe` FlagsRegisters {zero = False, sub_flag = True, carry = False, half_carry = False}

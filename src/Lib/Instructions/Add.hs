@@ -5,16 +5,23 @@ where
 
 import Data.Bits
 import Data.Word
+import Lib.ArithmeticTarget
+import Lib.CPU
 import Lib.Registers
 
-add :: Word8 -> Registers -> Bool -> Registers
-add i reg should_carry =
-  case should_carry && carry freg of
-    False -> reg {a = new_value, f = freg}
-    True -> reg {a = new_value + 1, f = freg}
+add :: CPU -> Maybe ArithmeticTarget -> Maybe ArithmeticTarget -> Bool -> CPU
+add cpu target1 (Just target2) should_carry =
+  let result = if (should_carry && carry freg) then new_value + 1 else new_value
+   in write8 result target (pcinc cpu {registers = ((registers cpu) {a = result, f = freg})})
   where
-    (new_value, did_overflow) = overflowingAdd (a reg) i
-    freg = addFreg new_value did_overflow reg i
+    (new_value, did_overflow) = overflowingAdd (a (registers cpu)) i
+    freg = addFreg new_value did_overflow (registers cpu) i
+    i = read8 target2 cpu
+    target = case target1 of
+      (Just (SingleTarget t)) -> t
+      Nothing -> A
+      _ -> error "unexpected val"
+add _ _ _ _ = error "unexpected args for add"
 
 overflowingAdd :: Word8 -> Word8 -> (Word8, Bool)
 overflowingAdd x y =

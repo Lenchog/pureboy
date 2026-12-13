@@ -2,6 +2,7 @@ module Lib.Registers
   ( Registers (..),
     FlagsRegisters (..),
     target2Register,
+    target2DblRegister,
     get_double_reg,
     set_bc,
     set_de,

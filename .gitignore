@@ -2,6 +2,7 @@ dist
 dist-*
 .direnv/
 cabal-dev
+*.gb
 *.o
 *.hi
 *.hie
