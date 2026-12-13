@@ -26,8 +26,8 @@ sub :: CPU -> Maybe ArithmeticTarget -> Maybe ArithmeticTarget -> Bool -> Bool -
 sub cpu (Just target1) target2 should_carry keep_result =
   let result = if (should_carry && carry freg) then new_value - 1 else new_value
    in if keep_result
-        then write8 result target (pcinc cpu {registers = (reg {f = freg})})
-        else pcinc cpu {registers = (reg {f = freg})}
+        then write8 result target (cpu {registers = (reg {f = freg})})
+        else cpu {registers = (reg {f = freg})}
   where
     reg = registers cpu
     (new_value, did_underflow) = underflowingSub (a reg) i

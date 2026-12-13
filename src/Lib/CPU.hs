@@ -1,6 +1,6 @@
 {-# LANGUAGE DeriveGeneric #-}
 
-module Lib.CPU (CPU (..), pcinc, read8, write8, read16) where
+module Lib.CPU (CPU (..), read8, write8, read16) where
 
 import Data.Word
 import Lib.ArithmeticTarget
@@ -11,9 +11,6 @@ data CPU = CPU
     pc :: Word16,
     sp :: Word16
   }
-
-pcinc :: CPU -> CPU
-pcinc cpu = cpu {pc = pc cpu + 1}
 
 -- maybe needs to be refactored
 write8 :: Word8 -> SingleTarget -> CPU -> CPU

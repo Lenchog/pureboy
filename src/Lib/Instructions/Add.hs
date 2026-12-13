@@ -12,7 +12,7 @@ import Lib.Registers
 add :: CPU -> Maybe ArithmeticTarget -> Maybe ArithmeticTarget -> Bool -> CPU
 add cpu target1 (Just target2) should_carry =
   let result = if (should_carry && carry freg) then new_value + 1 else new_value
-   in write8 result target (pcinc cpu {registers = ((registers cpu) {a = result, f = freg})})
+   in write8 result target (cpu {registers = ((registers cpu) {a = result, f = freg})})
   where
     (new_value, did_overflow) = overflowingAdd (a (registers cpu)) i
     freg = addFreg new_value did_overflow (registers cpu) i
