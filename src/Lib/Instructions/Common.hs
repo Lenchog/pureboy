@@ -69,7 +69,11 @@ execute (Instruction mnemonic length cycles flags addr group op1 op2) cpu bus = 
   "SUB" -> (sub cpu op1 op2 False True, bus)
   "CP" -> (sub cpu op1 op2 False False, bus)
   "LD" -> load op1 op2 cpu bus
-  otherwise -> error (mnemonic ++ " not defined")
+  otherwise -> error (mnemonic ++ (showTarget op1) ++ (showTarget op2) ++ " not defined")
+
+showTarget :: Maybe ArithmeticTarget -> [Char]
+showTarget (Just target) = " " ++ show target
+showTarget Nothing = ""
 
 load :: Maybe ArithmeticTarget -> Maybe ArithmeticTarget -> CPU -> [Word8] -> (CPU, [Word8])
 load (Just target) (Just op2) cpu bus = case target of
