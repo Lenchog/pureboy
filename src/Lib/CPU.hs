@@ -1,6 +1,6 @@
 {-# LANGUAGE DeriveGeneric #-}
 
-module Lib.CPU (CPU (..), read8, write8, read16) where
+module Lib.CPU (CPU (..), read8, write8, write16, read16) where
 
 import Data.Word
 import Lib.ArithmeticTarget
@@ -22,6 +22,14 @@ write8 val target cpu = case target of
   E -> cpu {registers = r {e = val}}
   H -> cpu {registers = r {h = val}}
   L -> cpu {registers = r {l = val}}
+  where
+    r = registers cpu
+
+write16 :: Word16 -> DoubleTarget -> CPU -> CPU
+write16 val target cpu = case target of
+  BC -> cpu {registers = set_bc val r}
+  DE -> cpu {registers = set_de val r}
+  HL -> cpu {registers = set_hl val r}
   where
     r = registers cpu
 
